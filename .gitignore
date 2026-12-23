@@ -1,0 +1,48 @@
+# ==============================
+# Visual Studio / Rider
+# ==============================
+.vs/
+.idea/
+*.DotSettings.user
+*.suo
+*.user
+*.rsuser
+
+# ==============================
+# .NET Framework 编译输出与 NuGet 包
+# ==============================
+[Bb]in/
+[Oo]bj/
+packages/
+*.pdb
+*.cache
+*.exe
+*.dll
+
+# ==============================
+# 运行期配置（可能含真实 IP、账号、密码）
+# 只保留 *.example.json 模板入库
+# ==============================
+Config/*
+!Config/*.example.json
+
+# ==============================
+# 日志与临时文件
+# ==============================
+*.log
+logs/
+Logs/
+*.bak
+*.tmp
+*.temp
+*.corrupt.*
+*.dmp
+*.stackdump
+
+# ==============================
+# 系统文件
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

@@ -1,0 +1,354 @@
+﻿<UserControl x:Class="Vda5050AgvSimulator.Views.MqttConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Vda5050AgvSimulator.Views"
+             xmlns:local="clr-namespace:Vda5050AgvSimulator">
+    <UserControl.Resources>
+        <!-- 与 PLC 配置、连接状态卡片统一圆角、边框和高度。 -->
+        <Style x:Key="PerformanceHeaderCardStyle" TargetType="Button">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E5E7EB" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CardChrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardChrome" Property="Background" Value="#F5F8FF" />
+                                <Setter TargetName="CardChrome" Property="BorderBrush" Value="#B8CCF7" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardChrome" Property="Background" Value="#E8EFFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="CardChrome" Property="BorderBrush" Value="#2563EB" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="CardChrome" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                  PanningMode="HorizontalOnly" HorizontalContentAlignment="Stretch">
+        <Grid Margin="14,10" MinWidth="1200">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="185" />
+                <ColumnDefinition Width="210" />
+                <ColumnDefinition Width="232" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="140" />
+                <ColumnDefinition Width="142" />
+                <ColumnDefinition Width="134" />
+                <ColumnDefinition Width="160" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 标题 -->
+            <StackPanel Grid.Column="0"
+                        Orientation="Vertical"
+                        VerticalAlignment="Center">
+                <TextBlock Text="VDA5050 AGV模拟器"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#1F2937" />
+                <TextBlock Text="Protocol Version 2.0.0"
+                           FontSize="12"
+                           Foreground="#6B7280"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- IP / 端口显示区：点击打开参数配置弹窗 -->
+            <Border x:Name="BrokerInfoBorder"
+                    Grid.Column="1"
+                    Background="#F9FAFB"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,8"
+                    Height="64"
+                    VerticalAlignment="Center"
+                    Cursor="Hand"
+                    MouseLeftButtonUp="BrokerInfoBorder_MouseLeftButtonUp">
+
+                <Grid>
+                    <!-- <Grid.ColumnDefinitions> -->
+                    <!--     <ColumnDefinition Width="*" /> -->
+                    <!--     <ColumnDefinition Width="Auto" /> -->
+                    <!-- </Grid.ColumnDefinitions> -->
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="MQTT服务端"
+                                   FontSize="12"
+                                   Foreground="#6B7280" />
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,4,0,0">
+                            <TextBlock x:Name="ServerIpTextBlock"
+                                       Text="127.0.0.1"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="#1F2937" />
+
+                            <TextBlock Text=":"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="#1F2937"
+                                       Margin="4,0" />
+
+                            <TextBlock x:Name="ServerPortTextBlock"
+                                       Text="1883"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="#1F2937" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- <TextBlock Grid.Column="1" -->
+                    <!--            Text="配置" -->
+                    <!--            FontSize="12" -->
+                    <!--            Foreground="#2563EB" -->
+                    <!--            VerticalAlignment="Center" -->
+                    <!--            Margin="6,0,0,0" /> -->
+                </Grid>
+            </Border>
+
+            <!-- 本机Mosquitto服务、MQTT客户端连接按钮 -->
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center">
+
+                <Button x:Name="MosquittoServiceSwitchButton"
+                        Content="启动本机MQTT"
+                        Width="116"
+                        Height="36"
+                        Background="#16A34A"
+                        Foreground="White"
+                        BorderBrush="#16A34A"
+                        FontWeight="SemiBold"
+                        Click="MosquittoServiceSwitchButton_Click" />
+
+                <Button x:Name="MqttConnectSwitchButton"
+                        Content="连接"
+                        Width="96"
+                        Height="36"
+                        Margin="8,0,0,0"
+                        Background="#2563EB"
+                        Foreground="White"
+                        BorderBrush="#2563EB"
+                        FontWeight="SemiBold"
+                        Click="MqttConnectSwitchButton_Click" />
+            </StackPanel>
+
+            <!-- 中间留白 -->
+            <Border Grid.Column="3" />
+            <Border Grid.Column="4"
+                    x:Name="PlcInfoBorder"
+                    Height="64"
+                    VerticalAlignment="Center"
+                    Background="White"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="8"
+                    Margin="0,0,8,0"
+                    Cursor="Hand"
+                    MouseLeftButtonUp="PlcInfoBorder_MouseLeftButtonUp">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="PLC配置"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="#374151"
+                                   VerticalAlignment="Center" />
+
+                        <!-- <TextBlock Grid.Column="1" -->
+                        <!--            Text="点击配置" -->
+                        <!--            FontSize="10" -->
+                        <!--            Foreground="#2563EB" -->
+                        <!--            VerticalAlignment="Center" /> -->
+                    </Grid>
+
+                    <Grid Grid.Row="1"
+                          Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Ellipse x:Name="PlcStatusEllipse"
+                                 Grid.Column="0"
+                                 Width="7"
+                                 Height="7"
+                                 Fill="#EF4444"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,6,0" />
+
+                        <TextBlock x:Name="PlcConfigTextBlock"
+                                   Grid.Column="1"
+                                   Text="PLC: 未配置"
+                                   FontSize="10"
+                                   Foreground="#6B7280"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 按钮盒配置：独立于 PLC 和 AGV 的 TCP 仿真服务。 -->
+            <Button x:Name="ButtonBoxConfigButton" Grid.Column="5" Margin="0,0,8,0"
+                    VerticalAlignment="Center" Style="{StaticResource PerformanceHeaderCardStyle}"
+                    Click="ButtonBoxConfigButton_Click" AutomationProperties.Name="打开按钮盒配置">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="按钮盒配置" FontSize="14" FontWeight="SemiBold" Foreground="#374151"
+                                   VerticalAlignment="Center" />
+                        <!-- <TextBlock Grid.Column="1" Text="配置" FontSize="10" Foreground="#2563EB" -->
+                        <!--            VerticalAlignment="Center" /> -->
+                    </Grid>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0">
+                        <Ellipse x:Name="ButtonBoxStatusEllipse" Width="7" Height="7" Fill="#EF4444"
+                                 VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <TextBlock x:Name="ButtonBoxConfigTextBlock" Text="按钮盒: 未配置" FontSize="10" Foreground="#6B7280"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+
+            <!-- 性能监控：与 PLC 配置及 MQTT 连接状态同一行。 -->
+            <Button x:Name="PerformanceButton"
+                    Grid.Column="6" Margin="0,0,8,0"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource PerformanceHeaderCardStyle}"
+                    Command="{x:Static local:MainWindow.OpenPerformanceCommand}"
+                    AutomationProperties.Name="打开AGV性能监控"
+                    ToolTip="查看实际AGV仿真、MQTT及进程性能统计">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="性能监控" FontSize="14"
+                                   FontWeight="SemiBold" Foreground="#374151"
+                                   VerticalAlignment="Center" />
+                        <!-- <TextBlock Grid.Column="1" Text="查看" -->
+                        <!--            FontSize="10" Foreground="#2563EB" -->
+                        <!--            VerticalAlignment="Center" /> -->
+                    </Grid>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,6,0,0">
+                        <Path Width="13" Height="13" Stretch="Uniform"
+                              Stroke="#2563EB" StrokeThickness="1.5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Data="M 1,12 L 1,1 M 1,12 L 13,12 M 3,9 L 6,5 L 9,7 L 13,2"
+                              Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="运行指标 · 趋势"
+                                   FontSize="10" Foreground="#6B7280"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Button>
+
+            <!-- 右侧连接状态 -->
+            <Border Grid.Column="7"
+                    Height="64"
+                    VerticalAlignment="Center"
+                    Background="#F9FAFB"
+                    BorderBrush="#E5E7EB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Ellipse x:Name="MqttStatusEllipse"
+                             Grid.Column="0"
+                             Width="10"
+                             Height="10"
+                             Fill="#EF4444"
+                             VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center">
+                        <TextBlock x:Name="MqttStatusTextBlock"
+                                   Text="未连接"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="#EF4444" />
+
+                        <TextBlock x:Name="MqttActualConnectionsTextBlock"
+                                   Text="实连 0/0" FontSize="11" Foreground="#6B7280"
+                                   ToolTip="真实 MQTT 已连接并订阅成功的车辆数 / 期望上线车辆数" />
+                        <TextBlock x:Name="MqttBrokerTextBlock"
+                                   Text="Broker: 127.0.0.1:1883"
+                                   FontSize="10"
+                                   Foreground="#6B7280"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 参数配置弹窗 -->
+            <Popup Grid.Column="0" x:Name="ConfigPopup"
+                   IsOpen="False"
+                   PlacementTarget="{Binding ElementName=BrokerInfoBorder}"
+                   Placement="Center"
+                   StaysOpen="True"
+                   AllowsTransparency="True"
+                   PopupAnimation="Fade"
+                   HorizontalOffset="0"
+                   VerticalOffset="10">
+
+                <views:MqttParameterPopupView x:Name="MqttParameterPopup"
+                                              CloseRequested="MqttParameterPopupView_CloseRequested"
+                                              SaveRequested="MqttParameterPopupView_SaveRequested"
+                                              PopupDragDelta="MqttParameterPopupView_PopupDragDelta" />
+
+            </Popup>
+
+        </Grid>
+    </ScrollViewer>
+</UserControl>

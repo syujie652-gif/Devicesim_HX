@@ -1,0 +1,388 @@
+﻿<Window x:Class="Vda5050AgvSimulator.Views.PlcDbBlockResetConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="全局 PLC 复位配置"
+        Width="1280" Height="820" MinWidth="1080" MinHeight="680"
+        WindowStartupLocation="CenterOwner"
+        Background="#F3F6FB" Foreground="#24364D"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2864D8"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#203653"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#718198"/>
+        <SolidColorBrush x:Key="BorderBrushSoft" Color="#DCE5F0"/>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#DCE5F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#263B5A" BlurRadius="16" ShadowDepth="2" Opacity="0.055"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ButtonBase" TargetType="Button">
+            <Setter Property="Background" Value="#F7F9FC"/>
+            <Setter Property="Foreground" Value="#344761"/>
+            <Setter Property="BorderBrush" Value="#D7E1ED"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="15,0"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="72"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#EDF3FC"/>
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#B9CBE3"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#709CF1"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.42"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Background" Value="#2864D8"/>
+            <Setter Property="BorderBrush" Value="#2864D8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1F56C1"/>
+                    <Setter Property="BorderBrush" Value="#1F56C1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+            <Setter Property="Foreground" Value="#B64747"/>
+            <Setter Property="Background" Value="#FFF8F8"/>
+            <Setter Property="BorderBrush" Value="#F0DCDC"/>
+        </Style>
+
+        <!-- 表格单元格文字：显示态与编辑态统一水平、垂直居中 -->
+        <Style x:Key="GridTextElement" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+
+        <Style x:Key="GridTextEditingElement" TargetType="TextBox">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <Style x:Key="GridHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F1F5FB"/>
+            <Setter Property="Foreground" Value="#52647E"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#E1E8F1"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style x:Key="GridRow" TargetType="DataGridRow">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Foreground" Value="#24364D"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#FAFBFD"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F0F5FF"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E5EEFF"/>
+                    <Setter Property="Foreground" Value="#203653"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GridCell" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E5EEFF"/>
+                    <Setter Property="Foreground" Value="#24364D"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="Table" TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
+            <Setter Property="CanUserSortColumns" Value="True"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="SelectionMode" Value="Extended"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="RowHeight" Value="42"/>
+            <Setter Property="AlternationCount" Value="2"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#E1E8F1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#EDF1F6"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource GridHeader}"/>
+            <Setter Property="RowStyle" Value="{StaticResource GridRow}"/>
+            <Setter Property="CellStyle" Value="{StaticResource GridCell}"/>
+            <Setter Property="EnableRowVirtualization" Value="True"/>
+            <Setter Property="EnableColumnVirtualization" Value="True"/>
+            <Setter Property="RowHeaderWidth" Value="0"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#718198"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="LineHeight" Value="19"/>
+        </Style>
+
+        <Style x:Key="TitleText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#203653"/>
+        </Style>
+
+        <Style x:Key="SearchBox" TargetType="TextBox">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#D7E1ED"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 页面说明区 -->
+        <Border Style="{StaticResource Card}" Margin="0,0,0,18" Padding="22,18">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#2864D8" CornerRadius="3"/>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="全局 PLC 复位配置" FontSize="22" FontWeight="SemiBold" Foreground="#203653"/>
+                    <TextBlock Text="所有 PLC / 所有 DB 块共用同一份复位模板。仅保存配置，不会立即向 PLC 写入。"
+                               Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                    <TextBlock Text="{Binding AddressHint}" Style="{StaticResource Hint}" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="3" Background="#EFF5FF" BorderBrush="#D8E6FF" BorderThickness="1"
+                        CornerRadius="8" Padding="14,9" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="GLOBAL TEMPLATE" FontSize="10" FontWeight="SemiBold" Foreground="#5276B6"/>
+                        <TextBlock Text="统一复位规则" FontSize="13" FontWeight="SemiBold" Foreground="#2858A6" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 双栏编辑区 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.95*" MinWidth="360"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1.45*" MinWidth="560"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：共享协议 -->
+            <Border Style="{StaticResource Card}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="共享协议" Style="{StaticResource TitleText}"/>
+                        <TextBlock Text="从共享协议库中挑选需要复位的 Bool 信号，支持 Ctrl / Shift 多选。"
+                                   Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                    </StackPanel>
+
+                    <DockPanel Grid.Row="1" LastChildFill="True" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Content="清除" Style="{StaticResource ButtonBase}"
+                                Margin="10,0,0,0" Height="40" Click="ClearProtocolSearch_Click"/>
+                        <TextBox Style="{StaticResource SearchBox}"
+                                 Text="{Binding ProtocolSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="按信号名称、地址或备注搜索"
+                                 AutomationProperties.Name="搜索共享协议"/>
+                    </DockPanel>
+
+                    <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+                        <Button Content="全选" Style="{StaticResource ButtonBase}" Click="SelectAllProtocol_Click"/>
+                        <Button Content="取消选择" Style="{StaticResource ButtonBase}" Click="UnselectAllProtocol_Click"/>
+                        <Button Content="刷新协议" Style="{StaticResource ButtonBase}" Margin="0,0,0,8" Click="RefreshProtocol_Click"/>
+                    </WrapPanel>
+
+                    <DataGrid Grid.Row="3" x:Name="ProtocolGrid" Style="{StaticResource Table}"
+                              IsReadOnly="True" ItemsSource="{Binding ProtocolView}"
+                              SelectionChanged="ProtocolGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="信号名称" Binding="{Binding SignalName}" Width="1.45*"
+                                                ElementStyle="{StaticResource GridTextElement}"/>
+                            <DataGridTextColumn Header="地址" Binding="{Binding Address}" Width="92"
+                                                ElementStyle="{StaticResource GridTextElement}"/>
+                            <DataGridTextColumn Header="备注" Binding="{Binding Remark}" Width="1.1*"
+                                                ElementStyle="{StaticResource GridTextElement}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="4" Margin="0,16,0,0">
+                        <TextBlock Text="{Binding ProtocolStatus}" Style="{StaticResource Hint}" Margin="0,0,0,12"/>
+                        <Button Content="添加选中协议到复位模板    →"
+                                Style="{StaticResource PrimaryButton}" Height="42" Margin="0"
+                                Click="ImportSelectedProtocol_Click" IsEnabled="{Binding HasSelectedProtocol}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 右侧：复位模板 -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="复位模板" Style="{StaticResource TitleText}"/>
+                        <TextBlock Text="编辑全局复位项。可以调整信号名称、地址、启用状态、复位值和备注。"
+                                   Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                    </StackPanel>
+
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                        <Button Content="新增复位项" Style="{StaticResource ButtonBase}" Click="AddResetItemButton_Click"/>
+                        <Button Content="全选" Style="{StaticResource ButtonBase}" Click="SelectAllReset_Click"/>
+                        <Button Content="启用选中" Style="{StaticResource ButtonBase}" Click="EnableSelectedReset_Click"/>
+                        <Button Content="禁用选中" Style="{StaticResource ButtonBase}" Click="DisableSelectedReset_Click"/>
+                        <Button Content="删除选中" Style="{StaticResource DangerButton}" Click="RemoveResetItemButton_Click"/>
+                        <Button Content="清空模板" Style="{StaticResource DangerButton}" Margin="0,0,0,8" Click="ClearResetItemsButton_Click"/>
+                    </WrapPanel>
+
+                    <DataGrid Grid.Row="2" x:Name="ResetGrid" Style="{StaticResource Table}"
+                              ItemsSource="{Binding ResetItems}"
+                              SelectedItem="{Binding SelectedResetItem, Mode=TwoWay}"
+                              SelectionChanged="ResetGrid_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="启用" Width="58">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="ID" Binding="{Binding ResetItemId}" Width="52" IsReadOnly="True"
+                                                ElementStyle="{StaticResource GridTextElement}"/>
+                            <DataGridTextColumn Header="复位项名称" Binding="{Binding ResetName, UpdateSourceTrigger=PropertyChanged}" Width="1.35*"
+                                                ElementStyle="{StaticResource GridTextElement}"
+                                                EditingElementStyle="{StaticResource GridTextEditingElement}"/>
+                            <DataGridTextColumn Header="复位地址" Binding="{Binding ResetAddress, UpdateSourceTrigger=PropertyChanged}" Width="112"
+                                                ElementStyle="{StaticResource GridTextElement}"
+                                                EditingElementStyle="{StaticResource GridTextEditingElement}"/>
+                            <DataGridTemplateColumn Header="复位值" Width="72">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  ToolTip="勾选为 True，未勾选为 False"
+                                                  IsChecked="{Binding ResetValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="备注" Binding="{Binding Remark, UpdateSourceTrigger=PropertyChanged}" Width="1.2*"
+                                                ElementStyle="{StaticResource GridTextElement}"
+                                                EditingElementStyle="{StaticResource GridTextEditingElement}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="3" Background="#F7F9FC" BorderBrush="#E7EDF5" BorderThickness="1"
+                            CornerRadius="7" Padding="12,9" Margin="0,14,0,0">
+                        <TextBlock Text="{Binding ResetStatus}" Style="{StaticResource Hint}"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 底部说明及操作 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="18,14" Margin="0,18,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Text="复位执行说明" FontWeight="SemiBold" Foreground="#52647E"/>
+                    <TextBlock Text="仅执行已启用的复位项；模板为空时按原逻辑整块清零。导入共享协议默认复位值为 False。"
+                               Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="取消" Style="{StaticResource ButtonBase}" IsCancel="True"
+                            Margin="0,0,10,0" MinWidth="88" Height="38"/>
+                    <Button Content="保存配置" Style="{StaticResource PrimaryButton}"
+                            Click="OkButton_Click" Margin="0" MinWidth="112" Height="38"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

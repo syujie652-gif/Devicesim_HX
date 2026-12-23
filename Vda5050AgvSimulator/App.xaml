@@ -1,0 +1,28 @@
+﻿<Application x:Class="Vda5050AgvSimulator.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Vda5050AgvSimulator"
+             StartupUri="MainWindow.xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+
+                <!-- HandyControl 默认皮肤 -->
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDefault.xaml" />
+
+                <!-- HandyControl 控件样式 -->
+                <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
+
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 全局颜色 -->
+            <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F3F6FA" />
+            <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1F2937" />
+            <SolidColorBrush x:Key="SecondaryTextBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="BorderBrushLight" Color="#E5E7EB" />
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

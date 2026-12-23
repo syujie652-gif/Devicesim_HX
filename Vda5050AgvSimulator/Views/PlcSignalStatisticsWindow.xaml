@@ -1,0 +1,1012 @@
+﻿<Window x:Class="Vda5050AgvSimulator.Views.PlcSignalStatisticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PLC 信号统计看板" Width="1280" Height="760" MinWidth="1150" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="#F4F6F9" Foreground="#203047"
+        FontFamily="Microsoft YaHei UI, Microsoft YaHei, Segoe UI" FontSize="13" UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White" /><Setter Property="BorderBrush" Value="#E0E5EC" />
+            <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="10,9" /><Setter Property="Margin" Value="4" />
+        </Style>
+        <Style x:Key="CardLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#65748A" /><Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style x:Key="CardValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2764B2" /><Setter Property="FontSize" Value="23" />
+            <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,5" /><Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="Height" Value="31" />
+            <Setter Property="Background" Value="White" /><Setter Property="Foreground" Value="#32465F" />
+            <Setter Property="BorderBrush" Value="#DCE2EA" /><Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EDF3FC" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#DCE8F8" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value=".45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#65748A" /><Setter Property="Padding" Value="15,7" />
+            <Setter Property="Margin" Value="0,0,5,0" /><Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBorder" Background="Transparent" CornerRadius="15"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#E9EFF8" />
+                                <Setter Property="Foreground" Value="#235DB5" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#F0F4FA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FilterItem" TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="#32465F" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder" Background="Transparent" CornerRadius="5"
+                                Padding="{TemplateBinding Padding}" Margin="2,1">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                              ClipToBounds="True">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        <Setter Property="TextWrapping" Value="NoWrap" />
+                                        <Setter Property="ToolTip"
+                                                Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#EDF3FB" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#E3EEFC" />
+                                <Setter Property="Foreground" Value="#235DB5" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 外框由 ComboBox 自身布局控制，不依赖全局 ToggleButton 样式。 -->
+        <Style x:Key="StatisticsFilterCombo" TargetType="ComboBox">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="#32465F" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D5DDE8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="MaxDropDownHeight" Value="320" />
+            <Setter Property="ItemContainerStyle" Value="{StaticResource FilterItem}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid x:Name="ComboRoot" ClipToBounds="True" SnapsToDevicePixels="True">
+                            <Border x:Name="Shell" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="7" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                <Grid ClipToBounds="True">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="30" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Margin="10,0,2,0" VerticalAlignment="Center"
+                                               Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Text}"
+                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                               ClipToBounds="True" />
+                                    <Path x:Name="Chevron" Grid.Column="1" Data="M 0,0 L 4,4 L 8,0"
+                                          Stroke="#64748B" StrokeThickness="1.6" StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <!-- 独立透明点击层：显式清除 HandyControl 等应用级 ToggleButton 样式。 -->
+                            <ToggleButton x:Name="DropToggle" Style="{x:Null}" Focusable="False" IsTabStop="False"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0"
+                                          Padding="0"
+                                          Cursor="Hand" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                                   PopupAnimation="Fade" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   VerticalOffset="4">
+                                <Border Background="White" BorderBrush="#D5DDE8" BorderThickness="1" CornerRadius="8"
+                                        Padding="4"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxWidth="600" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <ScrollViewer CanContentScroll="True" HorizontalScrollBarVisibility="Disabled"
+                                                  VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Shell" Property="BorderBrush" Value="#A4B9D2" />
+                                <Setter TargetName="Shell" Property="Background" Value="#FAFCFF" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Shell" Property="BorderBrush" Value="#3978CE" />
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="Shell" Property="BorderBrush" Value="#3978CE" />
+                                <Setter TargetName="Chevron" Property="Data" Value="M 0,4 L 4,0 L 8,4" />
+                                <Setter TargetName="Chevron" Property="Stroke" Value="#3978CE" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Shell" Property="Opacity" Value="0.55" />
+                                <Setter TargetName="Shell" Property="Background" Value="#F4F6F9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SearchInput" TargetType="TextBox">
+            <Setter Property="Height" Value="34" /><Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="#32465F" /><Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#D9E1EB" /><Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="SearchBorder" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Background="{TemplateBinding Background}" CornerRadius="7">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="SearchBorder" Property="BorderBrush" Value="#3978CE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Compact scroll bar: no arrow buttons; draggable thumb and page scrolling remain available. -->
+        <Style x:Key="StatisticsPageButton" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="StatisticsScrollBar" TargetType="ScrollBar">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border x:Name="ScrollTrack" Background="{TemplateBinding Background}" CornerRadius="4"
+                                Padding="1,0">
+                            <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                   ViewportSize="{TemplateBinding ViewportSize}"
+                                   Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource StatisticsPageButton}"
+                                                  Command="ScrollBar.PageUpCommand" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Focusable="False" MinHeight="22">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Grip" Background="#CBD5E1" CornerRadius="3"
+                                                        Margin="0,1" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Grip" Property="Background" Value="#94A3B8" />
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Grip" Property="Background" Value="#64748B" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource StatisticsPageButton}"
+                                                  Command="ScrollBar.PageDownCommand" />
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ScrollTrack" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ScrollTrack" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#F4F7FA" /><Setter Property="Foreground" Value="#4B6079" />
+            <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Padding" Value="4,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Left" VerticalAlignment="Center" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="BorderThickness" Value="0,0,0,1" /><Setter Property="BorderBrush" Value="#E3E8EF" />
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="5,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                ClipToBounds="True">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="MinHeight" Value="42" /><Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#26374C" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F1F6FD" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#E4EEFC" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="CountText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#2764B2" /><Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}" />
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="CanUserResizeColumns" Value="False" /><Setter Property="MinColumnWidth" Value="30" />
+            <Setter Property="ColumnHeaderHeight" Value="44" /><Setter Property="FontSize" Value="12" />
+            <Setter Property="AutoGenerateColumns" Value="False" /><Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="CanUserAddRows" Value="False" /><Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#EDF0F4" />
+            <Setter Property="BorderThickness" Value="0" /><Setter Property="Background" Value="White" />
+            <Setter Property="RowHeaderWidth" Value="0" /><Setter Property="EnableRowVirtualization" Value="True" />
+            <Setter Property="EnableColumnVirtualization" Value="True" />
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+            <Setter Property="SelectionMode" Value="Extended" /><Setter Property="SelectionUnit" Value="FullRow" />
+        </Style>
+        <Style x:Key="RuleCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DAE3ED"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="15,13"/>
+        </Style>
+        <Style x:Key="RuleLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#485C73"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+        <Style x:Key="RuleSection" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#1E354E"/>
+        </Style>
+        <Style x:Key="RulePrimary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#235DB5"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="Button">
+                    <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="6" Padding="14,0">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#194D99"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="#143B76"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Background" Value="#778BA6"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RuleItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Surface" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                            CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#F0F4F8"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Surface" Property="Background" Value="#EAF2FF"/>
+                            <Setter TargetName="Surface" Property="BorderBrush" Value="#ACCAEF"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="RuleGroupTemplate">
+            <Border Style="{StaticResource RuleCard}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,11">
+                        <ComboBox DockPanel.Dock="Right" Width="119" Height="30" Style="{StaticResource StatisticsFilterCombo}"
+                                  SelectedValuePath="Tag" SelectedValue="{Binding Mode, Mode=TwoWay}" AutomationProperties.Name="条件组合方式">
+                            <ComboBoxItem Tag="AND" Content="AND · 全部"/>
+                            <ComboBoxItem Tag="OR" Content="OR · 任一"/>
+                        </ComboBox>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="4" Height="17" CornerRadius="2" Margin="0,0,8,0" Background="{Binding Accent}"/>
+                            <TextBlock Style="{StaticResource RuleSection}" Text="{Binding Title}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid Margin="1,0,0,2">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="54"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="协议点位 / DBX 地址" Style="{StaticResource RuleLabel}"/>
+                        <TextBlock Grid.Column="1" Text="期望值" HorizontalAlignment="Center" Style="{StaticResource RuleLabel}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Conditions}">
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="54"/><ColumnDefinition Width="28"/></Grid.ColumnDefinitions>
+                                <ComboBox Style="{StaticResource StatisticsFilterCombo}"
+                                          ItemsSource="{Binding DataContext.Points, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                          DisplayMemberPath="Label" SelectedValuePath="Key" TextSearch.TextPath="Label"
+                                          SelectedValue="{Binding Address, Mode=TwoWay}" AutomationProperties.Name="信号点位"/>
+                                <ToggleButton Grid.Column="1" Margin="5,0" IsChecked="{Binding Expected, Mode=TwoWay}"
+                                              ToolTip="切换期望值 0 或 1" AutomationProperties.Name="期望值">
+                                    <ToggleButton.Style><Style TargetType="ToggleButton">
+                                        <Setter Property="Content" Value="0"/><Setter Property="Foreground" Value="#50627A"/>
+                                        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="Bit" Background="#F1F4F8" BorderBrush="#D4DFE9" BorderThickness="1" CornerRadius="5">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bit" Property="Background" Value="#E2F0FF"/>
+                                                <Setter TargetName="Bit" Property="BorderBrush" Value="#9DBEE8"/>
+                                            </Trigger></ControlTemplate.Triggers>
+                                        </ControlTemplate></Setter.Value></Setter>
+                                        <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Content" Value="1"/><Setter Property="Foreground" Value="#174E90"/></Trigger></Style.Triggers>
+                                    </Style></ToggleButton.Style>
+                                </ToggleButton>
+                                <Button Grid.Column="2" Content="×" Margin="0" Padding="0" Height="30" VerticalAlignment="Center"
+                                        AutomationProperties.Name="移除条件" ToolTip="移除条件" Click="RemoveRuleCondition_Click"/>
+                            </Grid>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Left" Content="＋ 条件" Padding="7,0" Margin="0,0,8,0" Click="AddRuleCondition_Click" ToolTip="添加协议点位"/>
+                        <Button DockPanel.Dock="Right" Content="添加" Padding="8,0" Click="AddRuleAddress_Click" ToolTip="添加输入的 DBX 地址"/>
+                        <Grid><TextBox Style="{StaticResource SearchInput}" Height="31" Text="{Binding CustomAddress, UpdateSourceTrigger=PropertyChanged}"
+                                       AutomationProperties.Name="自定义 DBX 地址" ToolTip="输入相对地址，例如 DBX12.3" KeyDown="RuleAddress_KeyDown"/>
+                            <TextBlock Margin="9,0,0,0" Text="DBX12.3" Foreground="#7A8897" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers><DataTrigger Binding="{Binding CustomAddress}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+    </Window.Resources>
+    <Border Margin="16" Background="White" BorderBrush="#E0E5EC" BorderThickness="1" CornerRadius="12" Padding="16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Margin="4,0,4,9">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="PLC 信号统计看板" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock x:Name="PageSubtitle" Text="实时记录实际信号边沿 · 默认显示上升沿触发次数" Foreground="#718096" Margin="0,5,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Border CornerRadius="13" Padding="10,5" Margin="0,0,7,0"
+                            VerticalAlignment="Center">
+                        <Border.Style><Style TargetType="Border">
+                            <Setter Property="Background" Value="#E6F5EB"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=StatusText}" Value="无运行设备">
+                                <Setter Property="Background" Value="#EDF1F5"/>
+                            </DataTrigger></Style.Triggers>
+                        </Style></Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{Binding Foreground, ElementName=StatusText}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock x:Name="StatusText" Text="统计中">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#25844E"/>
+                                    <Style.Triggers><Trigger Property="Text" Value="无运行设备"><Setter Property="Foreground" Value="#576A7E"/></Trigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="PinButton" Content="置顶" Click="Pin_Click" />
+                </StackPanel>
+            </Grid>
+            <UniformGrid x:Name="MetricCards" Grid.Row="2" Columns="6" Rows="1" Margin="0,0,0,10">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="监控 PLC" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PlcCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 台" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="监控 DB 块" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="DbCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 个" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="AGV 到位" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="ReachedCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 次" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="请求进入" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="EnterCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 次" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="允许进入" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="AllowedCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 次" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="请求离开" Style="{StaticResource CardLabel}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="LeaveCount" Style="{StaticResource CardValue}" Text="0" />
+                            <TextBlock Text=" 次" Foreground="#718096" VerticalAlignment="Bottom" Margin="5,0,0,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+            <Grid Grid.Row="1" Margin="4,0,4,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1" /><RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Border Background="#E2E7EE" />
+                <DockPanel Grid.Row="1" Margin="0,10,0,0" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <RadioButton x:Name="StationTab" Content="工站统计" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" IsChecked="True" Checked="Tab_Changed" />
+                        <RadioButton x:Name="SummaryTab" Content="信号汇总" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" Checked="Tab_Changed" />
+                        <RadioButton x:Name="RankTab" Content="触发排行" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" Checked="Tab_Changed" />
+                        <RadioButton x:Name="ProcessTab" Content="流程统计" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" Checked="Tab_Changed" />
+                        <RadioButton x:Name="ProcessAnalysisTab" Content="耗时分析" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" Checked="Tab_Changed" />
+                        <RadioButton x:Name="RulesTab" Content="规则管理" GroupName="StatisticTab"
+                                     Style="{StaticResource TabButton}" Checked="Tab_Changed"/>
+                    </StackPanel>
+                    <StackPanel x:Name="StatisticsActions" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="导出 CSV" Click="Export_Click" />
+                        <Button x:Name="ResetSelectedButton" Content="清零选中" Click="ResetSelected_Click" />
+                        <Button Content="清零筛选结果" Click="ResetFiltered_Click" />
+                        <Button Content="全部清零" Click="ResetAll_Click" />
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+            <!-- 所有筛选和视图选项放在同一行，标题通过提示与自动化名称保留。 -->
+            <Grid x:Name="StatisticsFilters" Grid.Row="3" Margin="4,0,4,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="1.55*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="1.25*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="1.0*" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="172" /><ColumnDefinition Width="12" /><ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox x:Name="PlcFilter" Style="{StaticResource StatisticsFilterCombo}"
+                          ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                          AutomationProperties.Name="PLC 设备" DisplayMemberPath="Label" TextSearch.TextPath="Label"
+                          SelectedValuePath="Key" SelectionChanged="Filter_Changed" />
+                <ComboBox Grid.Column="2" x:Name="DbFilter" Style="{StaticResource StatisticsFilterCombo}"
+                          ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                          AutomationProperties.Name="DB 块" DisplayMemberPath="Label" TextSearch.TextPath="Label"
+                          SelectedValuePath="Key" SelectionChanged="Filter_Changed" />
+                <ComboBox Grid.Column="4" x:Name="SignalFilter" Style="{StaticResource StatisticsFilterCombo}"
+                          ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                          AutomationProperties.Name="信号类型" DisplayMemberPath="Label" TextSearch.TextPath="Label"
+                          SelectedValuePath="Key" SelectionChanged="Filter_Changed" />
+                <ComboBox Grid.Column="4" x:Name="ProcessRuleFilter" Visibility="Collapsed"
+                          Style="{StaticResource StatisticsFilterCombo}" ToolTip="流程规则" DisplayMemberPath="Label"
+                          TextSearch.TextPath="Label" SelectedValuePath="Key" SelectionChanged="ProcessFilter_Changed" />
+                <Grid Grid.Column="6">
+                    <TextBox x:Name="SearchBox" Style="{StaticResource SearchInput}" ToolTip="搜索 PLC、DB块、信号名称或地址"
+                             AutomationProperties.Name="搜索" TextChanged="Search_Changed" />
+                    <TextBlock Text="搜索名称 / 地址" Foreground="#94A0B1" Margin="11,0,0,0" VerticalAlignment="Center"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <ComboBox Grid.Column="8" x:Name="DisplayMode" Style="{StaticResource StatisticsFilterCombo}"
+                          ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                          AutomationProperties.Name="统计显示内容" SelectedIndex="1" SelectionChanged="DisplayMode_Changed">
+                    <ComboBoxItem Content="基础统计" /><ComboBoxItem Content="高电平持续时间" /><ComboBoxItem Content="低电平持续时间" />
+                    <ComboBoxItem Content="触发间隔 / 下降沿" />
+                </ComboBox>
+                <StackPanel Grid.Column="10" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="HeartbeatFilter" Content="心跳" ToolTip="显示心跳" VerticalAlignment="Center"
+                              Checked="Options_Changed" Unchecked="Options_Changed" />
+                    <CheckBox x:Name="RunningFilter" Content="仅运行中" Margin="12,0,0,0" VerticalAlignment="Center"
+                              Checked="Options_Changed" Unchecked="Options_Changed" />
+                </StackPanel>
+            </Grid>
+            <Grid x:Name="StatisticsBody" Grid.Row="5" Margin="4,0,4,0">
+                <DataGrid x:Name="StationGrid">
+                    <DataGrid.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource StatisticsScrollBar}" />
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn x:Name="RankColumn" Header="排名" Binding="{Binding Rank}" Width=".55*"
+                                            Visibility="Collapsed" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="PLC" Binding="{Binding PlcName}"
+                                            ElementStyle="{StaticResource CellText}" Width="1.15*" />
+                        <DataGridTemplateColumn Header="DB 块名称" SortMemberPath="BlockName" Width="1.35*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                                ClipToBounds="True">
+                                        <TextBlock Text="{Binding BlockName}" Style="{StaticResource CellText}" />
+                                        <TextBlock Text="{Binding DbLabel}" Style="{StaticResource CellText}"
+                                                   Foreground="#79879A" FontSize="11" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="信号" SortMemberPath="SignalName" Width="1.5*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                                ClipToBounds="True">
+                                        <TextBlock Text="{Binding SignalName}" Style="{StaticResource CellText}" />
+                                        <TextBlock Text="{Binding Address}" Style="{StaticResource CellText}"
+                                                   FontSize="11" Foreground="#79879A" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="次数 ↑" Binding="{Binding RisingCount, StringFormat=N0}"
+                                            ElementStyle="{StaticResource CountText}" Width=".8*" />
+                        <DataGridTemplateColumn Header="当前值" SortMemberPath="CurrentValue" Width=".65*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                                HorizontalAlignment="Left">
+                                        <Ellipse Width="9" Height="9" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                 Fill="{Binding ValueBrush}" />
+                                        <TextBlock Text="{Binding CurrentText}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="最近触发" Binding="{Binding LastRiseText}" SortMemberPath="LastRiseUtc"
+                                            ElementStyle="{StaticResource CellText}" Width="1.25*" />
+                        <DataGridTextColumn x:Name="FallingColumn" Header="下降沿"
+                                            Binding="{Binding FallingCount, StringFormat=N0}" Width=".75*"
+                                            Visibility="Collapsed" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="AverageColumn" Header="平均间隔(s)" Binding="{Binding AverageText}"
+                                            SortMemberPath="AverageIntervalSeconds" Width="1.12*"
+                                            Visibility="Collapsed" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="MinColumn" Header="最小间隔(s)" Binding="{Binding MinText}"
+                                            SortMemberPath="MinIntervalSeconds" Width="1.05*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="MaxColumn" Header="最大间隔(s)" Binding="{Binding MaxText}"
+                                            SortMemberPath="MaxIntervalSeconds" Width="1.05*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="DurationAverageColumn" Header="平均持续(s)"
+                                            Binding="{Binding DurationAverageText}"
+                                            SortMemberPath="DurationAverageSeconds"
+                                            ElementStyle="{StaticResource CountText}" Width="1.05*"
+                                            Visibility="Collapsed" />
+                        <DataGridTextColumn x:Name="DurationMinColumn" Header="最短(s)"
+                                            Binding="{Binding DurationMinText}" SortMemberPath="DurationMinSeconds"
+                                            Width=".8*" Visibility="Collapsed" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="DurationMaxColumn" Header="最长(s)"
+                                            Binding="{Binding DurationMaxText}" SortMemberPath="DurationMaxSeconds"
+                                            Width=".8*" Visibility="Collapsed" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="DurationLastColumn" Header="最近持续(s)"
+                                            Binding="{Binding DurationLastText}" SortMemberPath="DurationLastSeconds"
+                                            Width="1.0*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="DurationCurrentColumn" Header="当前持续(s)"
+                                            Binding="{Binding DurationCurrentText}"
+                                            SortMemberPath="DurationCurrentSeconds" Width="1.0*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DataGrid x:Name="SummaryGrid" Visibility="Collapsed">
+                    <DataGrid.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource StatisticsScrollBar}" />
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="信号" Binding="{Binding Name}"
+                                            ElementStyle="{StaticResource CellText}" Width="1.6*" />
+                        <DataGridTextColumn Header="点位数" Binding="{Binding PointCount}" Width=".75*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="触发次数 ↑" Binding="{Binding RisingCount, StringFormat=N0}"
+                                            ElementStyle="{StaticResource CountText}" Width="1.0*" />
+                        <DataGridTextColumn Header="下降沿" Binding="{Binding FallingCount, StringFormat=N0}" Width=".8*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="当前为 1" Binding="{Binding HighCount}" Width=".8*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="最近触发" Binding="{Binding LastRiseText}" SortMemberPath="LastRiseUtc"
+                                            Width="1.4*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="SummaryDurationAverageColumn" Header="平均持续(s)"
+                                            Binding="{Binding DurationAverageText}"
+                                            SortMemberPath="DurationAverageSeconds"
+                                            ElementStyle="{StaticResource CountText}" Width="1.15*"
+                                            Visibility="Collapsed" />
+                        <DataGridTextColumn x:Name="SummaryDurationMinColumn" Header="最短(s)"
+                                            Binding="{Binding DurationMinText}" SortMemberPath="DurationMinSeconds"
+                                            Width=".85*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="SummaryDurationMaxColumn" Header="最长(s)"
+                                            Binding="{Binding DurationMaxText}" SortMemberPath="DurationMaxSeconds"
+                                            Width=".85*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn x:Name="SummaryDurationSamplesColumn" Header="完整样本"
+                                            Binding="{Binding DurationSamples}" Width=".8*" Visibility="Collapsed"
+                                            ElementStyle="{StaticResource CellText}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <DataGrid x:Name="ProcessGrid" Visibility="Collapsed">
+                    <DataGrid.Resources>
+                        <Style TargetType="ScrollBar" BasedOn="{StaticResource StatisticsScrollBar}" />
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="PLC" Binding="{Binding PlcName}"
+                                            ElementStyle="{StaticResource CellText}" Width="1.15*" />
+                        <DataGridTemplateColumn Header="DB 块名称" SortMemberPath="BlockName" Width="1.45*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center" ClipToBounds="True">
+                                        <TextBlock Text="{Binding BlockName}" Style="{StaticResource CellText}" />
+                                        <TextBlock Text="{Binding DbLabel}" Style="{StaticResource CellText}"
+                                                   FontSize="11" Foreground="#79879A" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="规则名称" Binding="{Binding RuleName}" SortMemberPath="RuleName"
+                                            Width="1.5*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="完成次数" Binding="{Binding Completed}" SortMemberPath="Completed"
+                                            Width=".85*" ElementStyle="{StaticResource CountText}" />
+                        <DataGridTextColumn Header="平均耗时(s)" Binding="{Binding AverageText}"
+                                            SortMemberPath="AverageSeconds" Width="1.05*"
+                                            ElementStyle="{StaticResource CountText}" />
+                        <DataGridTextColumn Header="最短耗时(s)" Binding="{Binding MinText}" SortMemberPath="MinSeconds"
+                                            Width="1.0*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="最长耗时(s)" Binding="{Binding MaxText}" SortMemberPath="MaxSeconds"
+                                            Width="1.0*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="最近耗时(s)" Binding="{Binding LastText}" SortMemberPath="LastSeconds"
+                                            Width="1.0*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="当前耗时(s)" Binding="{Binding CurrentText}"
+                                            SortMemberPath="CurrentSeconds" Width="1.0*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="待完成" Binding="{Binding PendingCount}" SortMemberPath="PendingCount"
+                                            Width=".65*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="等待超时" Binding="{Binding ExpiredCount}"
+                                            SortMemberPath="ExpiredCount" Width=".8*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="异常计数" Binding="{Binding AnomalyText}"
+                                            Width="1.45*" ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="无开始结束" Binding="{Binding UnmatchedEnds}"
+                                            SortMemberPath="UnmatchedEnds" Width=".95*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="状态" Binding="{Binding Status}" SortMemberPath="Status" Width="1.0*"
+                                            ElementStyle="{StaticResource CellText}" />
+                        <DataGridTextColumn Header="最近完成" Binding="{Binding LastEndText}" SortMemberPath="LastEndUtc"
+                                            Width="1.5*" ElementStyle="{StaticResource CellText}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+                <Grid x:Name="ProcessAnalysisPanel" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar" BasedOn="{StaticResource StatisticsScrollBar}" />
+                        </ScrollViewer.Resources>
+                        <StackPanel>
+                            <DockPanel Margin="4,0,4,5" LastChildFill="True">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="流程耗时分布" FontSize="16" FontWeight="SemiBold" Foreground="#26384F" />
+                                    <TextBlock x:Name="AnalysisScopeText" Text="等待采集流程样本" Foreground="#718096"
+                                               FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="样本窗口" Foreground="#65748A" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <ComboBox x:Name="AnalysisSampleWindow" Style="{StaticResource StatisticsFilterCombo}"
+                                              Width="126" SelectedIndex="3" SelectionChanged="AnalysisSampleWindow_Changed">
+                                        <ComboBoxItem Content="最近 100 次" Tag="100" />
+                                        <ComboBoxItem Content="最近 300 次" Tag="300" />
+                                        <ComboBoxItem Content="最近 500 次" Tag="500" />
+                                        <ComboBoxItem Content="最近 1000 次" Tag="1000" />
+                                    </ComboBox>
+                                </StackPanel>
+                            </DockPanel>
+                            <UniformGrid Columns="4" Rows="2" Margin="0,0,0,5">
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="分析样本数 N" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisSampleCountText" Text="0" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="平均耗时 μ" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisMeanText" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="标准差 σ" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisStdDevText" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="变异系数 CV" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisCvText" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="中位数 P50" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisP50Text" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="P90" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisP90Text" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="P95" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisP95Text" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel><TextBlock Text="P99" Style="{StaticResource CardLabel}" />
+                                        <TextBlock x:Name="AnalysisP99Text" Text="—" Style="{StaticResource CardValue}" /></StackPanel>
+                                </Border>
+                            </UniformGrid>
+                            <Border Style="{StaticResource Card}" Margin="4,0,4,5" Padding="12,10">
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                    <DockPanel Margin="0,0,0,6">
+                                        <TextBlock Text="耗时直方图与正态拟合" FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock x:Name="DistributionLegendText" DockPanel.Dock="Right"
+                                                   Text="■ 样本频数    ━ 正态拟合期望频数    ┆ 均值    ┆ 中位数"
+                                                   Foreground="#718096" FontSize="11" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <Canvas x:Name="DistributionChart" Grid.Row="1" Height="285" Background="White"
+                                            SizeChanged="DistributionChart_SizeChanged" />
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="AnalysisInterpretationText" Margin="6,3,6,12" Foreground="#65748A"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+            <Grid x:Name="RulesPage" Grid.Row="3" Grid.RowSpan="4" Margin="4,0" Visibility="Collapsed">
+                <Grid.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource StatisticsScrollBar}"/></Grid.Resources>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="232"/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Border Style="{StaticResource RuleCard}" Padding="12" Background="#F8FAFD">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Margin="1,0,1,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="规则列表" Style="{StaticResource RuleSection}"/>
+                                <TextBlock x:Name="RuleCountText" Margin="7,0,0,0" Foreground="#586E88" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="＋ 新建" Padding="9,0" Click="NewRule_Click"/>
+                        </Grid>
+                        <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <TextBox x:Name="RuleSearch" Style="{StaticResource SearchInput}" AutomationProperties.Name="搜索规则名称" TextChanged="RuleSearch_Changed"/>
+                            <TextBlock Text="搜索规则名称" Foreground="#78889B" VerticalAlignment="Center" Margin="10,0" IsHitTestVisible="False">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=RuleSearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <Grid>
+                            <ListBox x:Name="RuleList" BorderThickness="0" Background="Transparent" SelectionMode="Single"
+                                     ItemContainerStyle="{StaticResource RuleItem}" SelectionChanged="RuleList_Changed"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                                     VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="计时规则列表">
+                                <ListBox.ItemTemplate><DataTemplate><StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DisplayName}" Foreground="#203953"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <Ellipse Width="6" Height="6" Margin="0,0,5,0">
+                                            <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="#96A1AE"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding Enabled}" Value="True"><Setter Property="Fill" Value="#188365"/></DataTrigger></Style.Triggers>
+                                            </Style></Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding ListDetail}" FontSize="11" Foreground="#52677D"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding ConditionSummary}" ToolTip="{Binding ConditionSummary}"
+                                               TextTrimming="CharacterEllipsis" Margin="0,3,0,0" FontSize="11" Foreground="#52677D"/>
+                                </StackPanel></DataTemplate></ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock x:Name="RuleListEmpty" Text="没有匹配的规则" TextAlignment="Center" Foreground="#63778D" Margin="0,12,0,0"
+                                       VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Collapsed"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border x:Name="EmptyRuleEditor" Style="{StaticResource RuleCard}" Background="#F8FAFD">
+                        <TextBlock Text="选择左侧规则，或新建一条计时规则。" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#586E85"/>
+                    </Border>
+                    <ScrollViewer x:Name="RuleEditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="RuleForm" Margin="0,0,4,0">
+                            <Border Style="{StaticResource RuleCard}" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,12">
+                                        <CheckBox DockPanel.Dock="Right" Content="启用规则" VerticalAlignment="Center" IsChecked="{Binding Enabled, Mode=TwoWay}"/>
+                                        <TextBlock Text="基本设置" Style="{StaticResource RuleSection}"/>
+                                    </DockPanel>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+                                        <StackPanel><TextBlock Text="规则名称" Style="{StaticResource RuleLabel}"/>
+                                            <TextBox x:Name="RuleNameInput" Style="{StaticResource SearchInput}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="规则名称"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2"><TextBlock Text="应用到 PLC / DB" Style="{StaticResource RuleLabel}"/>
+                                            <ComboBox Style="{StaticResource StatisticsFilterCombo}" x:Name="RuleScope" DisplayMemberPath="Label" SelectedValuePath="Key"
+                                                      SelectedValue="{Binding Scope, Mode=TwoWay}" AutomationProperties.Name="绑定工站"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <ContentControl x:Name="StartRuleGroup" Content="{Binding Start}" ContentTemplate="{StaticResource RuleGroupTemplate}" VerticalAlignment="Top"/>
+                                <ContentControl x:Name="EndRuleGroup" Grid.Column="2" Content="{Binding End}" ContentTemplate="{StaticResource RuleGroupTemplate}" VerticalAlignment="Top"/>
+                            </Grid>
+                            <Border Style="{StaticResource RuleCard}"><StackPanel>
+                                <TextBlock Text="计时策略" Style="{StaticResource RuleSection}" Margin="0,0,0,10"/>
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="14"/><ColumnDefinition Width=".75*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel><TextBlock Text="重叠处理" Style="{StaticResource RuleLabel}"/>
+                                        <ComboBox Style="{StaticResource StatisticsFilterCombo}" SelectedValuePath="Tag" SelectedValue="{Binding Match, Mode=TwoWay}" AutomationProperties.Name="重叠处理">
+                                            <ComboBoxItem Tag="strict" Content="剔除重叠计时"/><ComboBoxItem Tag="fifo" Content="按开始顺序配对（FIFO）"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2"><TextBlock Text="超时阈值（秒）" Style="{StaticResource RuleLabel}"/>
+                                        <TextBox Style="{StaticResource SearchInput}" Text="{Binding Timeout, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="超时阈值" ToolTip="0 表示持续等待"/>
+                                    </StackPanel>
+                                    <CheckBox Grid.Column="4" Content="超时后剔除并排空" Margin="0,17,0,0" VerticalAlignment="Center" IsChecked="{Binding Expire, Mode=TwoWay}"/>
+                                </Grid>
+                                <TextBlock Text="FIFO 按公共信号边沿配对，无法区分单台 AGV。阈值为 0 时持续等待。" Foreground="#62768C" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            </StackPanel></Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#D9E3EE" Padding="0,10,0,0" Margin="0,10,0,0">
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <Button x:Name="RemoveRuleButton" Content="移除规则" Click="RemoveRule_Click" Margin="0" Foreground="#95443C"/>
+                            <TextBlock x:Name="RuleNotice" Grid.Column="1" Margin="10,0" Foreground="#52677D" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="DiscardCloseRules" Content="放弃并关闭" Visibility="Collapsed" Click="DiscardCloseRules_Click" Foreground="#95443C"/>
+                                <Button x:Name="DiscardRulesButton" Content="撤销更改" Click="DiscardRules_Click" IsEnabled="False"/>
+                                <Button x:Name="ApplyRulesButton" Content="保存并应用" Style="{StaticResource RulePrimary}" Click="ApplyRules_Click" IsEnabled="False"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <DockPanel x:Name="StatisticsFooter" Grid.Row="6" Margin="4,12,4,0" LastChildFill="True">
+                <TextBlock x:Name="UpdateText" DockPanel.Dock="Right" Foreground="#79879A" FontSize="11" />
+                <TextBlock x:Name="FooterText" Foreground="#65748A" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>
